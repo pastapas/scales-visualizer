@@ -310,7 +310,15 @@ function fullness() {
   const maxCounts = noteMap.on && pts.length ? Math.max(...pts.map(p => p.counts)) * 1.4 : SENS_RANGE_COUNTS[st.sens];
   return Math.min(1, Math.max(0, st.weightCounts / maxCounts));
 }
-const liveSize = () => minDim() * 0.035 + Math.pow(fullness(), 1.5) * Math.hypot(W, H) * 0.8;   // full = bigger than the screen
+// With the note map on the size goes by the note, not the weight: low notes small, high notes big,
+// so several learned objects fit on the screen (C1 ~7 %, C4 ~30 %, C7 ~62 % of the screen height)
+const sizeByNote = () => noteMap.on && noteMap.points.some(Boolean);
+function noteSize(note) {
+  const t = Math.min(1, Math.max(0, (note - 24) / 72));
+  return minDim() * (0.07 + 0.55 * Math.pow(t, 1.4));
+}
+const liveSize = (note = live ? live.note : -1) => sizeByNote() && note >= 0 ? noteSize(note)
+  : minDim() * 0.035 + Math.pow(fullness(), 1.5) * Math.hypot(W, H) * 0.8;   // full = bigger than the screen
 
 function pickSpot() {
   const m = minDim(); let best = null, bestD = -1;
@@ -333,6 +341,7 @@ function fixShape(s, kind) {
   const now = performance.now();
   let size = Math.max(s.tsize, s.size);
   for (const [t, v] of s.hist) if (now - t < 700) size = Math.max(size, v);
+  if (sizeByNote()) size = noteSize(s.note);
   s.tsize = Math.max(m * 0.05, size);
   // nothing else saved on screen: start the rainbow again from red
   s.rotSpeed *= 0.5;
@@ -343,8 +352,8 @@ function killShape(s, speed = 1) { s.talpha = 0; s.fade = speed; }
 // One live shape in the center. Its size follows the weight (up and down) and it takes the color/form
 // of the current note, until "+" saves it. Then a new live shape starts.
 function spawnLive(note) {
-  const s = makeShape(note, W / 2, H / 2, liveSize() * 0.6);
-  s.tsize = liveSize(); shapes.push(s); live = s;
+  const s = makeShape(note, W / 2, H / 2, liveSize(note) * 0.6);
+  s.tsize = liveSize(note); shapes.push(s); live = s;
 }
 
 function morph(s, note) {
@@ -379,7 +388,7 @@ function seqNoteOn(note) {
     s = live; live = null; fixShape(s, 'arp');
   } else {
     s = makeShape(note, W / 2, H / 2, 1);
-    s.size = minDim() * 0.02; shapes.push(s); fixShape(s, kind); s.tsize = Math.max(minDim() * 0.11, liveSize());
+    s.size = minDim() * 0.02; shapes.push(s); fixShape(s, kind); s.tsize = sizeByNote() ? noteSize(note) : Math.max(minDim() * 0.11, liveSize());
   }
   s.lastTrig = performance.now(); s.pulse = 1;
 }

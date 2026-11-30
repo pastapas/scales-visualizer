@@ -66,7 +66,8 @@ or a press held still) the note is chosen again for the new weight. The panel ha
 (default 300 g; off = 0).
 
 With this firmware the page also turns on the weight stream, so grams are precise (0.1 g) on every Sensitivity, and the
-shape size follows the real weight: against the heaviest learned object × 1.4 with the note map on, else the Sensitivity range.
+shape size follows the real weight against the Sensitivity range. With the note map on, the size goes by the note instead
+(low notes small, high notes big: C1 ~7 %, C4 ~30 %, C7 ~62 % of the screen height), so several objects fit on screen.
 
 ## Weight in grams
 
