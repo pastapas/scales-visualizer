@@ -3,6 +3,7 @@
 //
 // things/things.json   the list: id, name, g (grams), std (weight fixed by a rule), fam + snd (the sound it makes)
 // things/<id>.webp     its drawing, white lines on black
+// things2/             the same for part 2: things that make no sound, exactly one for every gram from 5 to 2000
 import * as THREE from 'three';
 import { ThingSound } from './things-sound.js';
 
@@ -29,11 +30,21 @@ export function pick(g, list, ready = () => true, turn = 0) {
   return near.length ? near[turn % near.length] : null;
 }
 
+// Part 2: every gram has an object of its own, so the same gram is always the same object and another gram always another one.
+// While the drawings are still loading, the nearest one that has arrived.
+export function pickGram(g, list, ready = () => true) {
+  if (!list.length || g < RANGE.min || g >= list[list.length - 1].g + .5) return null;
+  const i = Math.max(0, Math.min(list.length - 1, Math.round(g) - list[0].g));
+  for (let d = 0; d < list.length; d++) for (const j of [i - d, i + d]) if (list[j] && ready(list[j])) return list[j];
+  return null;
+}
+
 const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 
 export class WeightOfThings {
-  constructor(renderer, labelEl) {
-    this.renderer = renderer; this.label = labelEl; this.on = false; this.sound = new ThingSound(); this.ref_g = {};
+  constructor(renderer, labelEl, { dir = 'things', silent = false, everyGram = false } = {}) {
+    this.dir = dir; this.everyGram = everyGram;
+    this.renderer = renderer; this.label = labelEl; this.on = false; this.sound = silent ? null : new ThingSound(); this.ref_g = {};
     this.list = []; this.blobs = new Map(); this.textures = new Map(); this.failed = [];
     this.cur = null; this.shown = null; this.turn = 0; this.empty = true;
     this.ref = 0; this.movedAt = 0; this.swapAt = -1e9; this.reveal = 1; this.drawnFrom = 0;
@@ -54,21 +65,21 @@ export class WeightOfThings {
   get loaded() { return this.blobs; }
 
   toggle(on = !this.on) {
-    this.on = on; this.sound.stop(); this.settled = null; this.setLabel(''); this.cur = this.shown = null; this.quad.visible = false; this.empty = true;
+    this.on = on; this.sound?.stop(); this.settled = null; this.setLabel(''); this.cur = this.shown = null; this.quad.visible = false; this.empty = true;
     if (on && !this.loading) this.loading = this.loadAll();
   }
 
   // All drawings come in the background, a coarse choice over the whole range first, so the mode works at once.
   async loadAll() {
     try {
-      const r = await fetch('things/things.json'); if (!r.ok) throw new Error(r.status);
+      const r = await fetch(`${this.dir}/things.json`); if (!r.ok) throw new Error(r.status);
       this.list = (await r.json()).sort((a, b) => a.g - b.g);
       const by = {}; for (const o of this.list) (by[o.fam + o.name] ??= []).push(Math.log(o.g));
       for (const k in by) this.ref_g[k] = Math.exp(by[k].reduce((a, b) => a + b) / by[k].length);   // typical weight of a kind: its normal pitch
     } catch (e) { console.warn('The Weight of Things: no list', e); this.loading = null; return; }
     const queue = [], seen = new Set();
     for (let step = 64; step >= 1; step /= 2) for (let i = 0; i < this.list.length; i += step) if (!seen.has(i)) { seen.add(i); queue.push(this.list[i]); }
-    const get = async o => { const r = await fetch(`things/${o.id}.webp`); if (!r.ok) throw new Error(r.status); this.blobs.set(o.id, await r.blob()); };
+    const get = async o => { const r = await fetch(`${this.dir}/${o.id}.webp`); if (!r.ok) throw new Error(r.status); this.blobs.set(o.id, await r.blob()); };
     const work = async () => { for (let o; (o = queue.shift());) { try { await get(o); } catch { try { await get(o); } catch { this.failed.push(o.id); } } } };
     await Promise.all(Array.from({ length: 6 }, work));
     if (this.failed.length) console.warn('The Weight of Things: no drawing for', this.failed);
@@ -99,23 +110,26 @@ export class WeightOfThings {
 
   // g = weight on the scales now, in grams
   update(now, g) {
-    if (Math.abs(g - this.ref) > Math.max(.4, this.ref * .012)) { this.ref = g; this.movedAt = now; this.setLabel(''); }
+    if (Math.abs(g - this.ref) > (this.everyGram ? .6 : Math.max(.4, this.ref * .012))) { this.ref = g; this.movedAt = now; this.setLabel(''); }
     if (g < RANGE.min) { if (!this.empty) { this.empty = true; this.turn++; } } else this.empty = false;
     const steady = now - this.movedAt > SETTLE_MS;
     if (steady || now - this.swapAt > FLIP_MS) {
-      let o = pick(g, this.list, x => this.blobs.has(x.id), this.turn);
+      const ready = x => this.blobs.has(x.id);
+      let o = this.everyGram ? pickGram(g, this.list, ready) : pick(g, this.list, ready, this.turn);
       // steady: keep the object on the screen while it is still as good as the best one
-      if (o && this.cur && steady && this.settled === this.cur && Math.abs(this.cur.g - g) / g <= Math.abs(o.g - g) / g + SAME * 1.5) o = this.cur;
+      if (o && this.cur && steady && this.settled === this.cur && (this.everyGram ? Math.abs(this.cur.g - g) < .8 : Math.abs(this.cur.g - g) / g <= Math.abs(o.g - g) / g + SAME * 1.5)) o = this.cur;
       if (o !== this.cur) { this.swapAt = now; this.show(o, steady || !this.cur ? 0 : 1); }   // flips while the weight moves, is drawn when it is steady
       if (steady) this.settled = o;
     }
     // it sounds when the weight is steady; while the weight moves on to other objects it is quiet
-    if (steady && this.shown && this.shown === this.cur) this.sound.play(this.cur, this.ref_g[this.cur.fam + this.cur.name]);
-    else if (this.sound.now && this.sound.now.o !== this.cur) this.sound.stop();
+    if (this.sound) {
+      if (steady && this.shown && this.shown === this.cur) this.sound.play(this.cur, this.ref_g[this.cur.fam + this.cur.name]);
+      else if (this.sound.now && this.sound.now.o !== this.cur) this.sound.stop();
+    }
     this.reveal = Math.max(0, Math.min(1, (now - this.drawnFrom) / 700));
-    if (g > RANGE.max) this.setLabel('<small>more than 2 kg</small>');
+    if (g > (this.everyGram ? 2000.5 : RANGE.max)) this.setLabel('<small>more than 2 kg</small>');
     else if (this.shown && this.shown === this.cur && steady && now - Math.max(this.movedAt, this.swapAt) > LABEL_MS)
-      this.setLabel(`${esc(this.shown.name)} <small>${this.shown.std ? '' : '≈ '}${this.shown.g} g</small>`);
+      this.setLabel(`${esc(this.shown.name)} <small>${this.shown.std ? '' : '≈ '}${this.shown.g} g${this.everyGram ? `<br>object ${this.list.indexOf(this.shown) + 1} of ${this.total}` : ''}</small>`);
     this.draw();
   }
 

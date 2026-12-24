@@ -32,9 +32,11 @@
   }
   #thing small { font-size: .7em; opacity: .55; white-space: nowrap; }
   #topBtns { position: fixed; right: 16px; top: 14px; display: flex; gap: 8px; transition: opacity .6s; }
-  #thingsBtn { position: fixed; left: 8px; top: 6px; width: 44px; height: 44px; padding: 9px; border: 0; background: none; color: #fff; opacity: .34; cursor: pointer; transition: opacity .3s; }
-  #thingsBtn:hover, #thingsBtn:focus-visible, #thingsBtn[aria-pressed="true"] { opacity: .8; }
-  #thingsBtn svg { display: block; width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+  .thingsBtn { position: fixed; left: 8px; top: 6px; width: 44px; height: 44px; padding: 9px; border: 0; background: none; color: #fff; opacity: .34; cursor: pointer; transition: opacity .3s; }
+  .thingsBtn:hover, .thingsBtn:focus-visible, .thingsBtn[aria-pressed="true"] { opacity: .8; }
+  #things2Btn { left: 56px; width: 58px; }
+  #things2Btn b { position: absolute; right: 9px; top: 12px; font: 400 17px/1.1 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  .thingsBtn svg { display: block; width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
   #topBtns button {
     padding: 6px 10px; border-radius: 6px; cursor: pointer;
     font: 12px ui-monospace, Menlo, monospace; color: rgba(255,255,255,.8); background: rgba(255,255,255,.08);
@@ -68,9 +70,12 @@
 <canvas id="c"></canvas>
 <div id="grams"></div>
 <div id="thing"></div>
-<button id="thingsBtn" aria-label="mode" aria-pressed="false"><svg viewBox="0 0 26 26" aria-hidden="true">
+<button id="thingsBtn" class="thingsBtn" aria-label="mode" aria-pressed="false"><svg viewBox="0 0 26 26" aria-hidden="true">
   <circle cx="13" cy="3" r="1.4"/><path d="M13 4.4V22M8 24h10M9.8 22h6.4M4.5 7.2C7.5 5.6 10 7.6 13 6.6S18.500 5.600 21.500 7.200"/>
   <path d="M4.500 7.200L1.200 15.500M4.500 7.200L7.800 15.500M21.500 7.200L18.200 15.500M21.500 7.200L24.800 15.500"/><path d="M.8 15.500H8.200A3.700 3.200 0 0 1 .8 15.500ZM17.800 15.500H25.200A3.700 3.200 0 0 1 17.800 15.500Z"/></svg></button>
+<button id="things2Btn" class="thingsBtn" aria-label="mode 2" aria-pressed="false"><svg viewBox="0 0 26 26" aria-hidden="true">
+  <circle cx="13" cy="3" r="1.4"/><path d="M13 4.4V22M8 24h10M9.8 22h6.4M4.5 7.2C7.5 5.6 10 7.6 13 6.6S18.500 5.600 21.500 7.200"/>
+  <path d="M4.500 7.200L1.200 15.500M4.500 7.200L7.800 15.500M21.500 7.200L18.200 15.500M21.500 7.200L24.800 15.500"/><path d="M.8 15.500H8.200A3.700 3.200 0 0 1 .8 15.500ZM17.800 15.500H25.200A3.700 3.200 0 0 1 17.800 15.500Z"/></svg><b>2</b></button>
 <div id="topBtns">
   <button id="mapBtn">note map</button>
 </div>
@@ -447,7 +452,7 @@ function isWeightNote(note) {
 
 function noteOn(note, ch) {
   st.lastNote = note;
-  if (!things.on) bells.noteOn(note);   // "The Weight of Things" has its own sounds
+  if (!things.on) bells.noteOn(note);   // "The Weight of Things" has its own sounds, part 2 is silent
   if (isWeightNote(note)) sensorNoteOn(note);
   else {
     if (st.mode !== 'hold') arpStepSeen();
@@ -764,14 +769,21 @@ cv.addEventListener('pointerup', drop);
 cv.addEventListener('pointercancel', drop);
 
 // ---------------------------------------------------------------- mode "The Weight of Things" (things.js)
-const things = new WeightOfThings(renderer, document.getElementById('thing'));
-function toggleThings(on) {
-  things.toggle(on);
+// 1: things that make a sound, and play. 2: things that make none, in silence, another one for every gram.
+const thingModes = [
+  new WeightOfThings(renderer, document.getElementById('thing')),
+  new WeightOfThings(renderer, document.getElementById('thing'), { dir: 'things2', silent: true, everyGram: true }),
+];
+const thingBtns = [document.getElementById('thingsBtn'), document.getElementById('things2Btn')];
+let things = thingModes[0];   // the one that is on, or was on last
+function toggleThings(i = 0, on = !thingModes[i].on) {
+  thingModes.forEach((m, j) => { if (j !== i && m.on) m.toggle(false); });
+  things = thingModes[i]; things.toggle(on);
   if (things.on) for (const v of [...bells.voices]) bells.kill(v, .1);
-  document.getElementById('thingsBtn').setAttribute('aria-pressed', things.on);
+  thingBtns.forEach((b, j) => b.setAttribute('aria-pressed', thingModes[j].on));
 }
-document.getElementById('thingsBtn').addEventListener('click', e => { toggleThings(); e.currentTarget.blur(); });
-if (new URLSearchParams(location.search).get('mode') === 'things') toggleThings(true);
+thingBtns.forEach((b, i) => b.addEventListener('click', e => { toggleThings(i); e.currentTarget.blur(); }));
+{ const i = ['things', 'things2'].indexOf(new URLSearchParams(location.search).get('mode')); if (i >= 0) toggleThings(i, true); }
 
 addEventListener('keydown', e => {
   hudActive = performance.now();
@@ -915,10 +927,10 @@ function updateHud(now) {
 document.getElementById('start').addEventListener('click', e => {
   e.currentTarget.remove();
   bells.init(); if (bells.ac.state === 'suspended') bells.ac.resume();
-  things.sound.init(bells.ac);
+  thingModes[0].sound.init(bells.ac);
   initMidi();
 });
-window.app = { things, sim, setMode, frame, bells, st, shapes, midiLog, midi, onMidi, grams, noteMap, view, turnView, stopView, getLive: () => live };   // for debugging in the console
+window.app = { get things() { return things; }, thingModes, sim, setMode, frame, bells, st, shapes, midiLog, midi, onMidi, grams, noteMap, view, turnView, stopView, getLive: () => live };   // for debugging in the console
 requestAnimationFrame(frame);
 </script>
 </body>

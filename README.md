@@ -103,8 +103,8 @@ for (const [t, a, b, c] of ev) a === 255 ? app.setMode(['hold','arp','pitch','se
 
 ## Credits
 
-The line drawings in `things/` are made from 3D models by many authors (CC BY 4.0 and CC0, geometry turned into lines);
-each model, its author and link are listed in [`things/CREDITS.tsv`](things/CREDITS.tsv).
+The line drawings in `things/` and `things2/` are made from 3D models by many authors (CC BY 4.0 and CC0, geometry turned into lines);
+each model, its author and link are listed in [`things/CREDITS.tsv`](things/CREDITS.tsv) and [`things2/CREDITS.tsv`](things2/CREDITS.tsv).
 
 ## License
 
