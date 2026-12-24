@@ -25,10 +25,19 @@
     font: 15px/1.5 ui-monospace, Menlo, monospace; background: rgba(0,0,0,.6); cursor: pointer; text-align: center;
   }
   #start span { opacity: .55; font-size: 12px; }
-  #mapBtn {
-    position: fixed; right: 16px; top: 14px; padding: 6px 10px; border-radius: 6px; cursor: pointer;
+  #thing {
+    position: fixed; left: 50%; bottom: 9vh; transform: translateX(-50%); width: 90vw; text-align: center; color: #fff;
+    font: 300 clamp(18px, 2.4vw, 30px)/1.3 "Helvetica Neue", Helvetica, Arial, sans-serif; pointer-events: none;
+    opacity: 0; transition: opacity .6s;
+  }
+  #thing small { font-size: .7em; opacity: .55; white-space: nowrap; }
+  #topBtns { position: fixed; right: 16px; top: 14px; display: flex; gap: 8px; transition: opacity .6s; }
+  #thingsBtn { position: fixed; left: 0; top: 0; width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: default; }
+  #thingsBtn::after { content: ''; position: absolute; left: 16px; top: 16px; width: 4px; height: 4px; border-radius: 50%; background: #fff; opacity: .16; }
+  #topBtns button {
+    padding: 6px 10px; border-radius: 6px; cursor: pointer;
     font: 12px ui-monospace, Menlo, monospace; color: rgba(255,255,255,.8); background: rgba(255,255,255,.08);
-    border: 1px solid rgba(255,255,255,.18); transition: opacity .6s;
+    border: 1px solid rgba(255,255,255,.18);
   }
   #map {
     position: fixed; right: 16px; top: 52px; width: min(380px, calc(100vw - 32px)); max-height: calc(100vh - 110px);
@@ -57,7 +66,11 @@
 <body>
 <canvas id="c"></canvas>
 <div id="grams"></div>
-<button id="mapBtn">note map</button>
+<div id="thing"></div>
+<button id="thingsBtn" aria-label="mode" aria-pressed="false"></button>
+<div id="topBtns">
+  <button id="mapBtn">note map</button>
+</div>
 <div id="map">
   <h3>Note map</h3>
   <p>Put an object on the scales, pick a note and press Learn. The weight then plays the note of the nearest learned object.</p>
@@ -98,6 +111,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
+import { WeightOfThings } from './things.js';
 
 // ---------------------------------------------------------------- config
 const CFG = {
@@ -525,7 +539,10 @@ function frame(now) {
   // saved shapes under, the live one on top; biggest first so small ones stay visible
   const order = shapes.slice().sort((a, b) => (a === live) - (b === live) || b.size - a.size);
   order.forEach((s, i) => placeShape(s, T, i));
-  renderer.render(scene, camera);
+  if (things.on) {
+    if (dragging) simThingWeight();
+    things.update(now, grams());
+  } else renderer.render(scene, camera);
 
   updateHud(now);
   requestAnimationFrame(frame);
@@ -733,11 +750,24 @@ const sim = {
     if (this.L >= 0) send(0x80, this.L, 0); this.L = -1;
   },
 };
-let dragging = false;
-cv.addEventListener('pointerdown', e => { dragging = true; cv.setPointerCapture(e.pointerId); sim.setWeight(1 - e.clientY / H); });
-cv.addEventListener('pointermove', e => { if (dragging) sim.setWeight(1 - e.clientY / H); });
-cv.addEventListener('pointerup', () => { dragging = false; sim.setWeight(0); });
-cv.addEventListener('pointercancel', () => { dragging = false; sim.setWeight(0); });
+let dragging = false, dragW = 0;
+// The Weight of Things: dragging covers 5 g .. 2 kg evenly by ratio and stands in for the precise weight stream
+function simThingWeight() { st.weightCounts = 5 * Math.pow(400, dragW) * CFG.countsPerGram; st.weightAt = performance.now(); }
+function drag(w) { dragW = Math.max(0, Math.min(1, w)); sim.setWeight(dragW); }
+function drop() { if (!dragging) return; dragging = false; sim.setWeight(0); if (things.on) { st.weightCounts = 0; st.weightAt = -1e9; } }
+cv.addEventListener('pointerdown', e => { dragging = true; cv.setPointerCapture(e.pointerId); drag(1.05 - 1.1 * e.clientY / H); });
+cv.addEventListener('pointermove', e => { if (dragging) drag(1.05 - 1.1 * e.clientY / H); });
+cv.addEventListener('pointerup', drop);
+cv.addEventListener('pointercancel', drop);
+
+// ---------------------------------------------------------------- mode "The Weight of Things" (things.js)
+const things = new WeightOfThings(renderer, document.getElementById('thing'));
+function toggleThings(on) {
+  things.toggle(on);
+  document.getElementById('thingsBtn').setAttribute('aria-pressed', things.on);
+}
+document.getElementById('thingsBtn').addEventListener('click', e => { toggleThings(); e.currentTarget.blur(); });
+if (new URLSearchParams(location.search).get('mode') === 'things') toggleThings(true);
 
 addEventListener('keydown', e => {
   hudActive = performance.now();
@@ -750,6 +780,7 @@ addEventListener('keydown', e => {
   else if (k === 'h') hudHidden = !hudHidden;
   else if (k === 'g') gramsHidden = !gramsHidden;
   else if (k === 'k') toggleMap();
+  else if (k === 'w') toggleThings();
   else if (k === 'c') allOff();
   else if (k === 'v') view.moving ? stopView() : turnView();
   else if (k === 'f') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
@@ -851,15 +882,15 @@ function updateMapNow() {
 // ---------------------------------------------------------------- HUD
 const hud = document.getElementById('hud');
 const gramsEl = document.getElementById('grams');
-const mapBtn = document.getElementById('mapBtn');
+const topBtns = document.getElementById('topBtns');
 let gramsShown = 0, gramsHidden = false;
 function updateHud(now) {
   const name = st.lastNote >= 0 ? NOTE_NAMES[st.lastNote % 12] + (Math.floor(st.lastNote / 12) - 1) : '–';
   hud.innerHTML =
-    `<b>${midi.isScales ? '● Scales' : '○ ' + midi.status}</b> · mode <b>${st.mode.toUpperCase()}</b> (${st.modeSrc}) · note <b>${name}</b> · CC${CFG.ccNum} <b>${st.cc}</b> · <b>≈ ${Math.round(grams())} g</b> (${precise() ? "precise" : "±" + (gramsStep() / 2).toFixed(1)}, sens ${st.sens}) · shapes ${shapes.length}${blendScreen ? ' · screen' : ''}<br>` +
+    `<b>${midi.isScales ? '● Scales' : '○ ' + midi.status}</b> · mode <b>${st.mode.toUpperCase()}</b> (${st.modeSrc}) · note <b>${name}</b> · CC${CFG.ccNum} <b>${st.cc}</b> · <b>≈ ${Math.round(grams())} g</b> (${precise() ? "precise" : "±" + (gramsStep() / 2).toFixed(1)}, sens ${st.sens}) · ${things.on ? `things ${things.loaded.length}/${things.total}` : 'shapes ' + shapes.length}${blendScreen ? ' · screen' : ''}<br>` +
     `drag ↕ = weight · space = + · T = tare · M = hold/arp · B = blend · C = clear · G = grams · V = turn view · K = note map · F = fullscreen · H = hide`;
   hud.style.opacity = hudHidden ? 0 : (now - hudActive > 4000 ? 0.15 : 1);
-  mapBtn.style.opacity = now - hudActive > 4000 ? 0.15 : 1;
+  topBtns.style.opacity = now - hudActive > 4000 ? 0.15 : 1;
   updateMapNow();
   // big weight readout: rolls smoothly to the new value, rounded to whole grams
   const g = grams();
@@ -882,7 +913,7 @@ document.getElementById('start').addEventListener('click', e => {
   bells.init(); if (bells.ac.state === 'suspended') bells.ac.resume();
   initMidi();
 });
-window.app = { sim, setMode, frame, bells, st, shapes, midiLog, midi, onMidi, grams, noteMap, view, turnView, stopView, getLive: () => live };   // for debugging in the console
+window.app = { things, sim, setMode, frame, bells, st, shapes, midiLog, midi, onMidi, grams, noteMap, view, turnView, stopView, getLive: () => live };   // for debugging in the console
 requestAnimationFrame(frame);
 </script>
 </body>
