@@ -101,6 +101,11 @@ const t0 = performance.now();
 for (const [t, a, b, c] of ev) a === 255 ? app.setMode(['hold','arp','pitch','sens','bpm'][b], 'device') : app.onMidi({ data: [a, b, c], timeStamp: t0 + t });
 ```
 
+## Credits
+
+The line drawings in `things/` are made from 3D models by many authors (CC BY 4.0 and CC0, geometry turned into lines);
+each model, its author and link are listed in [`things/CREDITS.tsv`](things/CREDITS.tsv).
+
 ## License
 
 © Playtronica. All rights reserved. You are welcome to use the visualizer and the firmware with your Scales.

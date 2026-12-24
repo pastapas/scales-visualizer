@@ -32,8 +32,9 @@
   }
   #thing small { font-size: .7em; opacity: .55; white-space: nowrap; }
   #topBtns { position: fixed; right: 16px; top: 14px; display: flex; gap: 8px; transition: opacity .6s; }
-  #thingsBtn { position: fixed; left: 0; top: 0; width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: default; }
-  #thingsBtn::after { content: ''; position: absolute; left: 16px; top: 16px; width: 4px; height: 4px; border-radius: 50%; background: #fff; opacity: .16; }
+  #thingsBtn { position: fixed; left: 8px; top: 6px; width: 44px; height: 44px; padding: 9px; border: 0; background: none; color: #fff; opacity: .34; cursor: pointer; transition: opacity .3s; }
+  #thingsBtn:hover, #thingsBtn:focus-visible, #thingsBtn[aria-pressed="true"] { opacity: .8; }
+  #thingsBtn svg { display: block; width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
   #topBtns button {
     padding: 6px 10px; border-radius: 6px; cursor: pointer;
     font: 12px ui-monospace, Menlo, monospace; color: rgba(255,255,255,.8); background: rgba(255,255,255,.08);
@@ -67,7 +68,9 @@
 <canvas id="c"></canvas>
 <div id="grams"></div>
 <div id="thing"></div>
-<button id="thingsBtn" aria-label="mode" aria-pressed="false"></button>
+<button id="thingsBtn" aria-label="mode" aria-pressed="false"><svg viewBox="0 0 26 26" aria-hidden="true">
+  <circle cx="13" cy="3" r="1.4"/><path d="M13 4.4V22M8 24h10M9.8 22h6.4M4.5 7.2C7.5 5.6 10 7.6 13 6.6S18.500 5.600 21.500 7.200"/>
+  <path d="M4.500 7.200L1.200 15.500M4.500 7.200L7.800 15.500M21.500 7.200L18.200 15.500M21.500 7.200L24.800 15.500"/><path d="M.8 15.500H8.200A3.700 3.200 0 0 1 .8 15.500ZM17.800 15.500H25.200A3.700 3.200 0 0 1 17.800 15.500Z"/></svg></button>
 <div id="topBtns">
   <button id="mapBtn">note map</button>
 </div>
@@ -444,7 +447,7 @@ function isWeightNote(note) {
 
 function noteOn(note, ch) {
   st.lastNote = note;
-  bells.noteOn(note);
+  if (!things.on) bells.noteOn(note);   // "The Weight of Things" has its own sounds
   if (isWeightNote(note)) sensorNoteOn(note);
   else {
     if (st.mode !== 'hold') arpStepSeen();
@@ -764,6 +767,7 @@ cv.addEventListener('pointercancel', drop);
 const things = new WeightOfThings(renderer, document.getElementById('thing'));
 function toggleThings(on) {
   things.toggle(on);
+  if (things.on) for (const v of [...bells.voices]) bells.kill(v, .1);
   document.getElementById('thingsBtn').setAttribute('aria-pressed', things.on);
 }
 document.getElementById('thingsBtn').addEventListener('click', e => { toggleThings(); e.currentTarget.blur(); });
@@ -887,7 +891,7 @@ let gramsShown = 0, gramsHidden = false;
 function updateHud(now) {
   const name = st.lastNote >= 0 ? NOTE_NAMES[st.lastNote % 12] + (Math.floor(st.lastNote / 12) - 1) : '–';
   hud.innerHTML =
-    `<b>${midi.isScales ? '● Scales' : '○ ' + midi.status}</b> · mode <b>${st.mode.toUpperCase()}</b> (${st.modeSrc}) · note <b>${name}</b> · CC${CFG.ccNum} <b>${st.cc}</b> · <b>≈ ${Math.round(grams())} g</b> (${precise() ? "precise" : "±" + (gramsStep() / 2).toFixed(1)}, sens ${st.sens}) · ${things.on ? `things ${things.loaded.length}/${things.total}` : 'shapes ' + shapes.length}${blendScreen ? ' · screen' : ''}<br>` +
+    `<b>${midi.isScales ? '● Scales' : '○ ' + midi.status}</b> · mode <b>${st.mode.toUpperCase()}</b> (${st.modeSrc}) · note <b>${name}</b> · CC${CFG.ccNum} <b>${st.cc}</b> · <b>≈ ${Math.round(grams())} g</b> (${precise() ? "precise" : "±" + (gramsStep() / 2).toFixed(1)}, sens ${st.sens}) · ${things.on ? `things ${things.loaded.size}/${things.total}` : 'shapes ' + shapes.length}${blendScreen ? ' · screen' : ''}<br>` +
     `drag ↕ = weight · space = + · T = tare · M = hold/arp · B = blend · C = clear · G = grams · V = turn view · K = note map · F = fullscreen · H = hide`;
   hud.style.opacity = hudHidden ? 0 : (now - hudActive > 4000 ? 0.15 : 1);
   topBtns.style.opacity = now - hudActive > 4000 ? 0.15 : 1;
@@ -911,6 +915,7 @@ function updateHud(now) {
 document.getElementById('start').addEventListener('click', e => {
   e.currentTarget.remove();
   bells.init(); if (bells.ac.state === 'suspended') bells.ac.resume();
+  things.sound.init(bells.ac);
   initMidi();
 });
 window.app = { things, sim, setMode, frame, bells, st, shapes, midiLog, midi, onMidi, grams, noteMap, view, turnView, stopView, getLive: () => live };   // for debugging in the console
