@@ -74,6 +74,16 @@ shape size follows the real weight against the Sensitivity range. With the note 
 Calibrated 2026-11-17 on one unit with 10 / 50 / 100 / 200 g weights: **776.8 sensor counts per gram**, linear within 0.02 g.
 The load cell is a Sensorcon SC133-3KG (1.0 ± 0.15 mV/V), so other units can differ by up to ~15 %: calibrate each device.
 
+**Calibrate your Scales**: press the "calibrate" button. Start with empty scales showing 0, put on something whose weight
+you know (20 g or more, 100 g or more is best), type its weight and press **Calibrate**. Every gram reading, the note map
+and the objects then use the value of that device. **Reset** goes back to 776.8. With the released firmware the result is
+only as good as one CC step (the page tells how good), so use a heavy weight and a narrow Sensitivity range.
+
+The calibration is kept in this browser (`localStorage`), by the Web MIDI id of the device. It does not move to another
+browser or computer. The page cannot see a serial number, so a browser may give two units the same id: if a second unit
+shows up as calibrated already, calibrate it again when you swap them. Learned notes are kept in sensor counts on the device,
+so calibrating changes the grams shown for them, not the notes they play. The same goes for *press for full bend*.
+
 The firmware assumes 700 counts/g, so the real Sensitivity ranges are ~225 / 450 / 900 / 1350 / 1800 g (settings 0–4).
 
 With the released firmware the weight is computed from CC90, so the precision is one CC step: 1.8 g (sens 0) … 14 g (sens 4),
