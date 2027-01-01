@@ -54,16 +54,22 @@ Without a device: drag up/down on the screen to simulate weight.
 
 ## Note map (needs the firmware from `firmware/`)
 
-Press **K** or the "note map" button. Put an object on the scales, pick a note, press **Learn this weight**: the device
-stores the weight of the object for that note (up to 16 objects, saved on the device). With the map on, the weight plays
-the note of the nearest learned object in Hold, Arpeggio and BPM modes, also without the computer. Zones are split halfway
-between learned weights. The next note is preselected one step up the major scale.
+Press **K** or the "note map" button, then:
+
+1. Put an object on the scales.
+2. Choose its note on the piano keys. You hear it, and a blue dot marks notes that are taken.
+3. Press **Save**. The next free note up the major scale is preselected for the next object.
+
+Up to 16 objects are saved on the device. With *Play the notes of my objects* on, the weight plays
+the note of the nearest saved object in Hold, Arpeggio and BPM modes, also without the computer. Zones are split halfway
+between saved weights. In the list you can hear a note, change it without weighing the object again, or delete the object
+(with undo); the object that plays now is highlighted.
 
 **Press to bend**: once a note sounds, pressing on the object with a finger bends the note with pitch bend while the
 weight moves (harder = higher); the live shape squashes as you press. When the weight is steady again (an object added,
-or a press held still) the note is chosen again for the new weight. The panel has two sliders, sent to the device
-(not saved there, reset on reboot): *wait before a note* (settle time, default 150 ms) and *press for full bend*
-(default 300 g; off = 0).
+or a press held still) the note is chosen again for the new weight. Under *Fine-tuning* the panel has two sliders,
+sent to the device (not saved there, reset on reboot): *Wait before playing* (settle time, default 150 ms) and
+*Press to bend* (weight for the full bend, default 300 g; off = 0).
 
 With this firmware the page also turns on the weight stream, so grams are precise (0.1 g) on every Sensitivity, and the
 shape size follows the real weight against the Sensitivity range. With the note map on, the size goes by the note instead
@@ -82,7 +88,7 @@ only as good as one CC step (the page tells how good), so use a heavy weight and
 The calibration is kept in this browser (`localStorage`), by the Web MIDI id of the device. It does not move to another
 browser or computer. The page cannot see a serial number, so a browser may give two units the same id: if a second unit
 shows up as calibrated already, calibrate it again when you swap them. Learned notes are kept in sensor counts on the device,
-so calibrating changes the grams shown for them, not the notes they play. The same goes for *press for full bend*.
+so calibrating changes the grams shown for them, not the notes they play. The same goes for *Press to bend*.
 
 The firmware assumes 700 counts/g, so the real Sensitivity ranges are ~225 / 450 / 900 / 1350 / 1800 g (settings 0–4).
 
