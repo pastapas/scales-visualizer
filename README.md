@@ -31,9 +31,31 @@ Without a device: drag up/down on the screen to simulate weight.
 | G | grams readout on/off |
 | V | start / stop walking round (as MUTE / unmute) |
 | K | note map panel |
+| W | Objects with sound on/off (see [Object modes](#object-modes)) |
 | C | clear |
 | F | fullscreen |
 | H | hide help |
+
+## Object modes
+
+Besides the resin shapes, the page can show a thing that weighs the same as what is on the scales, as a white line drawing.
+Press one of the two buttons at the top left; press it again to go back to the shapes.
+
+| Button | What it does |
+|---|---|
+| **Objects with sound** | 2490 drawings, each with its own synthesized sound. Put the same weight on again and another thing of about that weight can come up. |
+| **Silent objects** | 1996 drawings, no sound. Every gram from 5 g to 2 kg has one thing of its own, so the same weight always shows the same thing. |
+
+Put something between 5 g and 2 kg on the scales, or drag up/down on the screen. The drawing changes while the weight moves.
+Once the weight is steady, guess what it weighs the same as: the name and weight appear about two seconds later.
+The bells of the shapes are off in both modes.
+
+**W** turns *Objects with sound* on and off. From *Silent objects* it switches to *Objects with sound*; there is no key for *Silent objects*.
+
+To open the page in a mode, add `?mode=things` (with sound) or `?mode=things2` (silent) to the address.
+
+With the released firmware the weight is known only in steps of 1.8 to 14 g, so *Silent objects* skips some grams;
+the firmware from `firmware/` gives every gram (see [Weight in grams](#weight-in-grams)).
 
 ## How it reads the device
 
