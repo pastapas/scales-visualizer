@@ -91,6 +91,8 @@ print `SCALE VALUE: <raw>` on its USB serial port while weight is on. `F0 0B 14 
 | `objects.json` | meshes made from the STL by `tools/stl2json.py` |
 | `models/Scales Objects.stl` | source objects (Shapr3D) |
 | `logs/session*.txt` | real MIDI from the device, for replaying the note detection |
+| `tests/` | replays the logs through `index.html` and checks the detected notes |
+| `.github/workflows/site.yml` | runs the tests on pull requests and before the site is published |
 
 Log format: one event per word, `time.status.data1.data2` in base 36 (time in ms). `255` as status = play mode answer.
 Replay in the browser console:
@@ -100,6 +102,14 @@ const ev = (await (await fetch('logs/session3.txt')).text()).trim().split(/\s+/)
 const t0 = performance.now();
 for (const [t, a, b, c] of ev) a === 255 ? app.setMode(['hold','arp','pitch','sens','bpm'][b], 'device') : app.onMidi({ data: [a, b, c], timeStamp: t0 + t });
 ```
+
+## Tests
+
+```bash
+node --test tests/note-detection.test.mjs
+```
+
+Needs Node 20 or newer, nothing to install. If you change the note detection on purpose, update the expected notes in the test.
 
 ## Credits
 
