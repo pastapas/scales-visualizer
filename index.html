@@ -43,7 +43,7 @@
   .thingsBtn small { display: block; font-size: 11px; opacity: .75; }
   .thingsBtn svg { flex: none; display: block; width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
   @media (max-width: 640px) { #modes { top: 50px; } }          /* under the buttons on the right */
-  @media (min-width: 641px) { #hud { max-width: calc(100vw - 220px); } }   /* clear of the weight readout */
+  @media (min-width: 641px) { #hud { max-width: calc(100vw - 170px); } }   /* clear of the weight readout */
   #topBtns button, #topBtns a {
     padding: 6px 10px; border-radius: 6px; cursor: pointer;
     font: 12px ui-monospace, Menlo, monospace; color: rgba(255,255,255,.8); background: rgba(255,255,255,.08);
@@ -914,7 +914,7 @@ function updateHud(now) {
   const name = st.lastNote >= 0 ? NOTE_NAMES[st.lastNote % 12] + (Math.floor(st.lastNote / 12) - 1) : '–';
   hud.innerHTML =
     `<b>${midi.isScales ? '● Scales' : '○ ' + midi.status}</b> · mode <b>${st.mode.toUpperCase()}</b> (${st.modeSrc}) · note <b>${name}</b> · CC${CFG.ccNum} <b>${st.cc}</b> · <b>≈ ${Math.round(grams())} g</b> (${precise() ? "precise" : "±" + (gramsStep() / 2).toFixed(1)}, sens ${st.sens}) · ${things.on ? `things ${things.loaded.size}/${things.total}` : 'shapes ' + shapes.length}${blendScreen ? ' · screen' : ''}<br>` +
-    `drag ↕ = weight · space = + · T = tare · M = hold/arp · B = blend · C = clear · G = grams · V = turn view · K = note map · W = objects · F = fullscreen · H = hide`;
+    `drag ↕ = weight · space = + · T = tare · M = hold/arp · B = blend · C = clear · G = grams · V = turn · K = map · W = objects · F = fullscreen · H = hide`;
   hud.style.opacity = hudHidden ? 0 : (now - hudActive > 4000 ? 0.15 : 1);
   topBtns.style.opacity = now - hudActive > 4000 ? 0.15 : 1;
   modesEl.style.opacity = now - hudActive > 4000 ? 0.4 : 1;
