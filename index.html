@@ -49,28 +49,74 @@
     font: 12px ui-monospace, Menlo, monospace; color: rgba(255,255,255,.8); background: rgba(255,255,255,.08);
     border: 1px solid rgba(255,255,255,.18); text-decoration: none;
   }
-  #map {
+  .panel {
     position: fixed; right: 16px; top: 52px; width: min(380px, calc(100vw - 32px)); max-height: calc(100vh - 110px);
     overflow: auto; display: none; padding: 14px 16px; border-radius: 10px; color: #fff; box-sizing: border-box;
     background: rgba(18,18,22,.88); border: 1px solid rgba(255,255,255,.14); backdrop-filter: blur(8px);
     font: 12px/1.5 ui-monospace, Menlo, monospace;
   }
-  #map.open { display: block; }
-  #map h3 { margin: 0 0 4px; font-size: 13px; font-weight: 600; }
-  #map p { margin: 4px 0 10px; color: rgba(255,255,255,.6); }
-  #map .now { font: 200 34px/1.1 "Helvetica Neue", Helvetica, Arial, sans-serif; margin: 6px 0 10px; }
-  #map table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; }
-  #map td { padding: 4px 4px; border-top: 1px solid rgba(255,255,255,.08); }
-  #map td.w { text-align: right; font-variant-numeric: tabular-nums; }
-  #map select, #map button {
+  .panel.open { display: block; }
+  .panel h3 { margin: 0 0 4px; font-size: 13px; font-weight: 600; }
+  .panel p { margin: 4px 0 10px; color: rgba(255,255,255,.6); }
+  .panel .now { font: 200 34px/1.1 "Helvetica Neue", Helvetica, Arial, sans-serif; margin: 6px 0 10px; }
+  .panel table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; }
+  .panel td { padding: 4px 4px; border-top: 1px solid rgba(255,255,255,.08); }
+  .panel td.w { text-align: right; font-variant-numeric: tabular-nums; }
+  .panel select, .panel button {
     font: inherit; color: #fff; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.2);
     border-radius: 5px; padding: 3px 6px;
   }
-  #map button { cursor: pointer; }
-  #map button.primary { background: #fff; color: #000; border-color: #fff; }
-  #map button:disabled { opacity: .35; cursor: default; }
-  #map .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 6px 0; }
-  #map .warn { color: #ffb84d; }
+  .panel button { cursor: pointer; }
+  .panel button.primary { background: #fff; color: #000; border-color: #fff; }
+  .panel button:disabled { opacity: .35; cursor: default; }
+  .panel .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 6px 0; }
+  .panel .warn { color: #ffb84d; }
+  .panel input[type=number] {
+    font: inherit; color: #fff; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.2);
+    border-radius: 5px; padding: 3px 6px; width: 84px;
+  }
+  #map { font-size: 13px; z-index: 1; background: rgba(18,18,22,.96); }   /* over the status line on a phone */
+  #map header { display: flex; justify-content: space-between; align-items: center; }
+  #map header h3 { font-size: 16px; margin: 0; }
+  #map #mapClose { width: 32px; height: 32px; margin: -6px -8px -6px 0; padding: 0; border: 0; background: none; font-size: 22px; line-height: 1; }
+  #map h4 { margin: 0; font-size: 13px; font-weight: 600; }
+  #map section { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.14); }
+  #map .step { display: flex; gap: 10px; margin-top: 12px; }
+  #map .step > i { flex: none; width: 20px; height: 20px; border-radius: 50%; background: rgba(255,255,255,.16); font-style: normal; font-size: 12px; line-height: 20px; text-align: center; }
+  #map .step > div { flex: 1; min-width: 0; }
+  #map .now { margin: 4px 0 0; }
+  #map .hint { margin: 2px 0 0; min-height: 1.5em; }
+  #map .oct { display: flex; justify-content: space-between; align-items: center; margin: 6px 0; }
+  #map .oct button { min-height: 32px; padding: 3px 10px; }
+  #keys { position: relative; display: flex; height: 92px; user-select: none; touch-action: manipulation; }
+  #map #keys button { padding: 0 0 5px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 3px; font-size: 11px; line-height: 1; }
+  #map #keys .white { flex: 1; background: #e9e9ec; color: #333; border: 1px solid #17171b; border-radius: 0 0 5px 5px; }
+  #map #keys .black { position: absolute; top: 0; width: 8%; height: 58%; margin-left: -4%; background: #17171b; color: #ddd; border: 1px solid #000; border-radius: 0 0 4px 4px; font-size: 0; }
+  #map #keys .used::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #3f8cff; }
+  #map #keys [aria-pressed="true"] { background: #ffb84d; color: #000; }
+  #map button:focus-visible, #map select:focus-visible, #map summary:focus-visible, #map input:focus-visible { outline: 2px solid #ffb84d; outline-offset: 1px; }
+  #map #mapLearn { width: 100%; min-height: 40px; font-weight: 600; }
+  #map #mapMsg:empty { display: none; }
+  #map #mapMsg { margin: 8px 0 0; color: #fff; }
+  #map #mapMsg.warn { color: #ffb84d; }
+  #map .switch { display: flex; gap: 10px; align-items: flex-start; margin: 10px 0 4px; cursor: pointer; }
+  #map .switch input { flex: none; width: 18px; height: 18px; margin: 1px 0 0; accent-color: #ffb84d; }
+  #map .switch small, #map .tune small { display: block; font-size: 12px; color: rgba(255,255,255,.6); }
+  #mapList { list-style: none; margin: 8px 0; padding: 0; }
+  #mapList li { display: flex; align-items: center; gap: 8px; padding: 5px 6px; border-top: 1px solid rgba(255,255,255,.08); }
+  #mapList li.on { background: rgba(255,184,77,.16); box-shadow: inset 3px 0 #ffb84d; }
+  #mapList .w { flex: 1; font-variant-numeric: tabular-nums; }
+  #mapList li.on .w::after { content: 'plays now'; display: block; font-size: 11px; line-height: 1.2; color: #ffb84d; }
+  #mapList select, #mapList button { min-height: 32px; }
+  #map select option { color: #000; background: #fff; }
+  #map select option:disabled { color: #999; }
+  #map summary { cursor: pointer; font-weight: 600; }
+  #map .tune { display: block; margin-top: 12px; }
+  #map .tune input { display: block; width: 100%; margin: 6px 0 2px; accent-color: #ffb84d; }
+  #map .tune output { float: right; }
+  #map ol { margin: 8px 0 12px; padding-left: 20px; color: rgba(255,255,255,.75); }
+  #map ol a { color: #fff; }
+  #map [hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -86,36 +132,71 @@
   <path d="M4.500 7.200L1.200 15.500M4.500 7.200L7.800 15.500M21.500 7.200L18.200 15.500M21.500 7.200L24.800 15.500"/><path d="M.8 15.500H8.200A3.700 3.200 0 0 1 .8 15.500ZM17.800 15.500H25.200A3.700 3.200 0 0 1 17.800 15.500Z"/></svg><span><b>Silent objects</b><small>a different thing for every gram</small></span></button>
 </div>
 <div id="topBtns">
+  <button id="calBtn">calibrate</button>
   <button id="mapBtn">note map</button>
   <a href="https://github.com/pastapas/scales-visualizer#credits" target="_blank" rel="noopener" title="authors of the 3D models behind the drawings">credits</a>
 </div>
-<div id="map">
-  <h3>Note map</h3>
-  <p>Put an object on the scales, pick a note and press Learn. The weight then plays the note of the nearest learned object.</p>
-  <div id="mapStatus"></div>
-  <div class="now" id="mapNow">–</div>
+<div id="cal" class="panel">
+  <h3>Calibrate</h3>
+  <p>Every Scales reads a little differently. Start with empty scales showing 0, put on something whose weight you know
+    (100 g or more is best), type its weight and press Calibrate.</p>
+  <div id="calDevice"></div>
+  <div class="now" id="calNow">–</div>
   <div class="row">
-    <select id="mapNote"></select>
-    <button class="primary" id="mapLearn">Learn this weight</button>
+    <label>known weight <input type="number" id="calWeight" min="20" max="2000" step="any" placeholder="200"> g</label>
+    <button class="primary" id="calStart">Calibrate</button>
   </div>
-  <table id="mapTable"></table>
+  <div id="calMsg" role="status"></div>
   <div class="row">
-    <label><input type="checkbox" id="mapOn"> map on</label>
+    <button id="calReset">Reset</button>
+    <button id="calClose">Close</button>
   </div>
-  <div class="row"><label style="flex:1">wait before a note <span id="settleV"></span><br>
-    <input type="range" id="settle" min="0" max="600" step="10" value="150" style="width:100%"></label></div>
-  <div class="row"><label style="flex:1">press for full bend <span id="bendV"></span><br>
-    <input type="range" id="bend" min="0" max="600" step="10" value="300" style="width:100%"></label></div>
-  <div class="row">
-    <button id="mapClear">Delete all</button>
-    <button id="mapClose">Close</button>
+</div>
+<div id="map" class="panel" role="region" aria-labelledby="mapTitle">
+  <header><h3 id="mapTitle">Note map</h3><button id="mapClose" aria-label="Close" title="Close (Esc)">×</button></header>
+  <p>Give each of your objects its own note.</p>
+  <div id="mapStatus" role="status"></div>
+  <div id="mapMain">
+    <section>
+      <h4>Add an object</h4>
+      <div class="step"><i>1</i><div>Put it on the scales
+        <div class="now" id="mapNow">–</div>
+        <p class="hint" id="mapHint"></p></div></div>
+      <div class="step"><i>2</i><div>Choose its note
+        <div class="oct"><button id="octDown" aria-label="Lower notes">‹ lower</button><b id="octName"></b><button id="octUp" aria-label="Higher notes">higher ›</button></div>
+        <div id="keys" role="group" aria-label="Notes"></div></div></div>
+      <div class="step"><i>3</i><div><button class="primary" id="mapLearn">Save object</button>
+        <p id="mapMsg" role="status"></p></div></div>
+    </section>
+    <section>
+      <h4>Saved objects <span id="mapCount"></span></h4>
+      <label class="switch"><input type="checkbox" id="mapOn"><span>Play the notes of my objects
+        <small>On: whatever you put on plays the note of the saved object closest in weight. Off: Scales plays its usual notes.</small></span></label>
+      <ul id="mapList"></ul>
+      <p id="mapEmpty">None yet. Objects you save are listed here and kept on the Scales, so they also work without a computer.</p>
+      <button id="mapClear">Delete all</button>
+    </section>
+    <section><details>
+      <summary>Fine-tuning</summary>
+      <label class="tune">Wait before playing <output id="settleV"></output>
+        <input type="range" id="settle" min="0" max="600" step="10" value="150">
+        <small>Shorter reacts faster. Longer avoids wrong notes while you put an object down.</small></label>
+      <label class="tune">Press to bend <output id="bendV"></output>
+        <input type="range" id="bend" min="0" max="600" step="10" value="300">
+        <small>Push on an object with a finger to bend its note up. This is how hard to push for the full bend; 0 turns it off.</small></label>
+      <p>Both go back to 150 ms and 300 g when Scales restarts.</p>
+    </details></section>
   </div>
-  <h3 style="margin-top:14px">Firmware</h3>
-  <p>The note map needs the Scales firmware with weight notes.
-    1. <a href="firmware/scales-weight-notes.uf2" download style="color:inherit">Download it</a>.
-    2. Press <b>Update mode</b>: Scales restarts as a drive called RPI-RP2.
-    3. Copy the file onto that drive: Scales restarts with the new firmware.</p>
-  <div class="row"><button id="fwUpdate">Update mode</button></div>
+  <section><details id="fw">
+    <summary>Scales firmware</summary>
+    <p style="margin-top:8px">The note map needs the firmware with weight notes (beta).</p>
+    <ol>
+      <li><a href="firmware/scales-weight-notes.uf2" download>Download the firmware</a>.</li>
+      <li>Press <b>Update mode</b>. Scales restarts as a drive called RPI-RP2.</li>
+      <li>Copy the file onto that drive. Scales restarts, ready to use.</li>
+    </ol>
+    <button id="fwUpdate">Update mode</button>
+  </details></section>
 </div>
 <div id="hud"></div>
 <div id="start">click to start<br><span>connect Scales via USB · or drag up/down on screen to simulate weight</span></div>
@@ -137,9 +218,9 @@ const CFG = {
   baseAlpha: 0.85,      // transparency of every shape
   sensorWindowMs: 8,    // note-on within this time after a CC = note from the weight (firmware sends them in the same loop)
   stuckCheckMs: 400,    // hold: CC at 0 this long and note still on = stuck note
-  // weight calibration, measured 2026-11-17 on Sasha's Scales with 10/50/100/200 g weights:
-  // raw sensor counts per gram (linear within 0.02 g). Another unit may differ by a few %.
-  countsPerGram: 776.8,
+  // raw sensor counts per gram of an uncalibrated device, measured 2026-11-17 on Sasha's Scales with 10/50/100/200 g
+  // weights (linear within 0.02 g). Another unit can differ by up to ~15 %: read countsPerGram(), which knows the device.
+  defaultCountsPerGram: 776.8,
   tareMarginCounts: 500,  // MEASURE_TARE_MARGIN in the firmware
 };
 const MODES = ['hold', 'arp', 'pitch', 'sens', 'bpm'];   // Scales play_mode ids 0..4
@@ -324,15 +405,44 @@ const st = {
 };
 // weight in grams from the CC: the firmware maps the Sensitivity range (in sensor counts) to CC 0..127
 const SENS_RANGE_COUNTS = [175000, 350000, 700000, 1050000, 1400000];
-function grams() {
-  if (precise()) return Math.max(0, st.weightCounts / CFG.countsPerGram);
-  if (st.cc <= 0) return 0;
-  const step = Math.floor(SENS_RANGE_COUNTS[st.sens] / 127);
-  return ((st.cc + 0.5) * step + CFG.tareMarginCounts) / CFG.countsPerGram;
+const ccStepCounts = () => Math.floor(SENS_RANGE_COUNTS[st.sens] / 127);
+function counts() {
+  if (precise()) return Math.max(0, st.weightCounts);
+  return st.cc <= 0 ? 0 : (st.cc + 0.5) * ccStepCounts() + CFG.tareMarginCounts;
 }
-const gramsStep = () => precise() ? 1 / CFG.countsPerGram : Math.floor(SENS_RANGE_COUNTS[st.sens] / 127) / CFG.countsPerGram;
+const grams = () => counts() / countsPerGram();
+const gramsStep = () => (precise() ? 1 : ccStepCounts()) / countsPerGram();
 // the device sends its weight (firmware with the weight stream, setting 18)
 const precise = () => performance.now() - st.weightAt < 3000;
+
+// ---------------------------------------------------------------- calibration, one per device, kept in this browser
+// A device is known by its Web MIDI port id. Not saved for a device = the default.
+const CAL_KEY = 'scales-calibration', CAL_MIN_G = 20, CAL_MS = 1500;
+const CAL_OFF = 0.25;      // further than this from the default: the typed weight is wrong, not the device
+const CAL_STEADY = 0.005;  // the weight may move this much while it is measured
+const CAL_ROUGH = 0.05;    // one CC step must not blur the result more than this
+const cal = { all: {}, device: null, busy: false };   // device = { id, name } the weight comes from
+try {
+  for (const [id, c] of Object.entries(JSON.parse(localStorage.getItem(CAL_KEY)) || {}))
+    if (Math.abs(c?.countsPerGram / CFG.defaultCountsPerGram - 1) <= CAL_OFF) cal.all[id] = c;
+} catch (e) { /* no storage, or not readable: uncalibrated */ }
+const calSaved = () => (cal.device && cal.all[cal.device.id]) || null;
+const countsPerGram = () => calSaved()?.countsPerGram ?? CFG.defaultCountsPerGram;
+function useDevice(port) {
+  if ((port?.id ?? null) === (cal.device?.id ?? null)) return;
+  cal.device = port && { id: port.id, name: port.name };
+  calChanged();
+}
+// countsPerGram() may be another value now: redo what was computed with it earlier
+function calChanged() {
+  for (const m of thingModes) m.settled = null;   // the object on the screen is chosen again
+  showBend(); renderMap(); renderCal();
+}
+function saveCal(entry) {
+  if (entry) cal.all[cal.device.id] = entry; else delete cal.all[cal.device.id];
+  calChanged();
+  try { localStorage.setItem(CAL_KEY, JSON.stringify(cal.all)); return true; } catch (e) { return false; }
+}
 
 // How full the scales are, 0..1. With the weight stream it is the real weight: against the heaviest
 // learned object (x1.4) when the note map is on, else against the Sensitivity range. Without it, CC90.
@@ -650,12 +760,14 @@ const bells = new Bells();
 const midi = { access: null, inputs: [], sysex: false, status: 'no MIDI' };
 const midiLog = [];   // last MIDI messages [time, bytes...], for debugging: app.midiLog
 let msgTime = 0;   // arrival time of the MIDI message being handled
-function onMidi(e) {
+function onMidi(e, port) {
   msgTime = e.timeStamp || performance.now();
   // the weight was taken off a while ago and its timer has not fired yet (e.g. a busy tab): do it now
   if (st.cc === 0 && st.zeroTimer && msgTime - st.lastCC > CFG.stuckCheckMs) { clearTimeout(st.zeroTimer); st.zeroTimer = 0; weightGone(); }
   midiLog.push([Math.round(msgTime), ...e.data]); if (midiLog.length > 3000) midiLog.splice(0, 1000);
   const d = e.data, s = d[0];
+  // several Scales connected: grams go by the calibration of the one whose weight is shown
+  if (port && (d[3] === 0x72 && s === 0xF0 || (s & 0xF0) === 0xB0 && d[1] === CFG.ccNum && !precise())) useDevice(port);
   if (s === 0xF0) return onSysex(d);
   const type = s & 0xF0, ch = s & 0x0F;
   if (type === 0x90 && d[2] > 0) noteOn(d[1], ch);
@@ -668,8 +780,12 @@ function onSysex(d) {
   if (d[1] !== 0x14 || d[2] !== 0x0D) return;
   const w4 = i => ((d[i] | d[i + 1] << 7 | d[i + 2] << 14 | d[i + 3] << 21) - (1 << 27));
   if (d[3] === 0x72) { st.weightCounts = w4(4); st.weightAt = performance.now(); return; }   // weight stream
-  if (d[3] === 0x75) { noteMap.points[d[4]] = d[5] === 127 ? null : { note: d[5], counts: w4(6) }; noteMap.supported = true; renderMap(); return; }
-  if (d[3] === 0x77) { noteMap.count = d[4]; noteMap.supported = true; renderMap(); return; }
+  if (d[3] === 0x75) { noteMap.points[d[4]] = d[5] === 127 ? null : { note: d[5], counts: w4(6) }; noteMap.supported = true; mapSaved(d[4]); renderMap(); return; }
+  if (d[3] === 0x77) {
+    noteMap.count = d[4]; noteMap.supported = true;
+    if (!pick.byHand && !noteMap.saving && pointOf(pick.note)) pickFree(pick.note);   // start from a note that is not taken
+    renderMap(); return;
+  }
   // the firmware does not know the note map / weight stream settings
   if (d[3] === 0x68 && d[5] === 1 && (d[6] === 17 || d[6] === 18)) { noteMap.supported = false; renderMap(); return; }
   let id, val;
@@ -683,10 +799,8 @@ function onSysex(d) {
   if (id === 18) noteMap.supported = true;
   if (id === 19 || id === 20) {
     const v = d[3] === 0x68 ? d[7] | d[8] << 7 : d[5] | d[6] << 7;
-    const el = nmEl(id === 19 ? 'settle' : 'bend');
-    el.value = id === 19 ? v : Math.round(v * 100 / CFG.countsPerGram);
-    el.dispatchEvent(new Event('show'));
-    nmEl(id === 19 ? 'settleV' : 'bendV').textContent = id === 19 ? v + ' ms' : (v ? el.value + ' g' : 'off');
+    if (id === 19) { nmEl('settle').value = v; nmEl('settleV').textContent = v + ' ms'; }
+    else { noteMap.bendCounts = v * 100; showBend(); }
   }
 }
 function askDevice() {
@@ -703,9 +817,12 @@ function bindInputs() {
   const all = [...midi.access.inputs.values()];
   const scales = all.filter(i => /scales/i.test(i.name));
   midi.inputs = scales.length ? scales : all;
-  for (const i of midi.inputs) i.onmidimessage = onMidi;
+  for (const i of midi.inputs) i.onmidimessage = scales.length ? e => onMidi(e, i) : onMidi;
   midi.status = midi.inputs.length ? midi.inputs.map(i => i.name).join(', ') : 'no device';
   midi.isScales = scales.length > 0;
+  useDevice(scales.find(i => i.id === cal.device?.id) || scales[0] || null);
+  if (!scales.length) { noteMap.points.fill(null); noteMap.on = false; noteMap.supported = null; }   // unplugged: the next one has its own map
+  renderMap(); renderCal();
   askDevice();
 }
 async function initMidi() {
@@ -770,7 +887,7 @@ const sim = {
 };
 let dragging = false, dragW = 0;
 // The Weight of Things: dragging covers 5 g .. 2 kg evenly by ratio and stands in for the precise weight stream
-function simThingWeight() { st.weightCounts = 5 * Math.pow(400, dragW) * CFG.countsPerGram; st.weightAt = performance.now(); }
+function simThingWeight() { st.weightCounts = 5 * Math.pow(400, dragW) * countsPerGram(); st.weightAt = performance.now(); }
 function drag(w) { dragW = Math.max(0, Math.min(1, w)); sim.setWeight(dragW); }
 function drop() { if (!dragging) return; dragging = false; sim.setWeight(0); if (things.on) { st.weightCounts = 0; st.weightAt = -1e9; } }
 cv.addEventListener('pointerdown', e => { dragging = true; cv.setPointerCapture(e.pointerId); drag(1.05 - 1.1 * e.clientY / H); });
@@ -797,7 +914,8 @@ thingBtns.forEach((b, i) => b.addEventListener('click', e => { toggleThings(i); 
 
 addEventListener('keydown', e => {
   hudActive = performance.now();
-  if (e.target.closest && e.target.closest('#map')) return;
+  if (e.key === 'Escape') { toggleMap(false); toggleCal(false); return; }
+  if (e.target.closest && e.target.closest('.panel')) return;
   const k = e.key.toLowerCase();
   if (k === ' ' || k === '+' || k === '=') { e.preventDefault(); sim.plus(); }
   else if (k === 't') sim.tare();
@@ -815,7 +933,7 @@ addEventListener('pointermove', () => { hudActive = performance.now(); });
 
 
 // ---------------------------------------------------------------- note map (firmware with note map, SysEx 74-77)
-const noteMap = { points: new Array(16).fill(null), on: false, supported: null, count: 0 };
+const noteMap = { points: new Array(16).fill(null), on: false, supported: null, count: 0, bendCounts: null };
 const nmEl = id => document.getElementById(id);
 const noteName = n => NOTE_NAMES[n % 12] + (Math.floor(n / 12) - 1);
 // The device loses a SysEx that comes right after another one: send them one by one, with a pause
@@ -836,54 +954,159 @@ function pumpScales() {
   sxBusy = true;
   setTimeout(() => { sxBusy = false; pumpScales(); }, 160);
 }
-{
-  const sel = nmEl('mapNote');
-  for (let n = 24; n <= 108; n++) sel.add(new Option(noteName(n), n));
-  sel.value = 48;
+// ---- the note for the next object: one octave of piano keys
+const NOTE_MIN = 24, NOTE_MAX = 108;   // C1..C8
+const MAJOR = [0, 2, 4, 5, 7, 9, 11];
+const pick = { note: 48, oct: 48, byHand: false };   // oct = the C the keys start from
+const pointOf = note => noteMap.points.find(p => p && p.note === note);
+const pointGrams = p => (p.counts / countsPerGram()).toFixed(1) + ' g';
+function pickNote(note, byHand) {
+  pick.note = note; pick.byHand = byHand;
+  if (note < pick.oct || note > pick.oct + 12) pick.oct = Math.min(NOTE_MAX - 12, note - note % 12);
+  renderKeys();
 }
+// the first free note from here, up the major scale; no free one: stay
+function pickFree(from) {
+  for (let n = from; n <= NOTE_MAX; n++) if (MAJOR.includes(n % 12) && !pointOf(n)) return pickNote(n, false);
+}
+function renderKeys() {
+  let white = 0, html = '';
+  for (let n = pick.oct; n <= pick.oct + 12; n++) {
+    const p = pointOf(n), isWhite = MAJOR.includes(n % 12);
+    if (isWhite) white++;
+    html += `<button data-note="${n}" class="${isWhite ? 'white' : 'black'}${p ? ' used' : ''}" aria-pressed="${n === pick.note}"` +
+      ` aria-label="${noteName(n)}${p ? ', used by ' + pointGrams(p) : ''}" title="${noteName(n)}${p ? ': ' + pointGrams(p) : ''}"` +
+      `${isWhite ? '' : ` style="left:${white * 12.5}%"`}>${noteName(n)}</button>`;
+  }
+  setHtml('keys', html);
+  nmEl('octName').textContent = noteName(pick.oct) + ' – ' + noteName(pick.oct + 12);
+  nmEl('octDown').disabled = pick.oct <= NOTE_MIN; nmEl('octUp').disabled = pick.oct >= NOTE_MAX - 12;
+}
+// replaces the content only when it changed, and keeps the keyboard focus
+const shownHtml = {};
+function setHtml(id, html) {
+  if (shownHtml[id] === html) return;
+  const el = nmEl(id), f = el.contains(document.activeElement) ? document.activeElement.dataset : null;
+  el.innerHTML = shownHtml[id] = html;
+  const key = f && Object.keys(f)[0];
+  if (key) el.querySelector(`[data-${key}="${f[key]}"]`)?.focus();
+}
+// a short bell, so the note can be heard while choosing
+function hearNote(note) {
+  if (!bells.ac) return;
+  bells.noteOn(note);
+  const voice = bells.voices[bells.voices.length - 1];
+  setTimeout(() => bells.kill(voice, 0.3), 500);
+}
+nmEl('keys').addEventListener('click', e => {
+  const b = e.target.closest('[data-note]');
+  if (b) { pickNote(+b.dataset.note, true); hearNote(pick.note); }
+});
+for (const [id, by] of [['octDown', -12], ['octUp', 12]])
+  nmEl(id).addEventListener('click', () => { pick.oct += by; pickNote(pick.note + by, true); hearNote(pick.note); });
+
 function toggleMap(open) {
   const el = nmEl('map');
   const show = open === undefined ? !el.classList.contains('open') : open;
   el.classList.toggle('open', show);
+  if (show) toggleCal(false);
   if (show) { sendScales([0x61, 6, 17]); sendScales([0x61, 6, 19]); sendScales([0x61, 6, 20]); sendScales([0x76]); renderMap(); }
 }
+// what keeps the note map from working, in words for the person; '' = nothing
+function mapProblem() {
+  if (!navigator.requestMIDIAccess) return 'This browser cannot talk to Scales. Open this page in Chrome or Edge.';
+  if (!midi.access) return 'The page has no access to MIDI. Allow MIDI for this page in the browser, then reload it.';
+  if (!midi.isScales) return 'Connect your Scales by USB to add objects.';
+  if (!midi.sysex) return 'The page may not change settings on Scales. Allow MIDI device control for this page in the browser, then reload it.';
+  if (noteMap.supported === false) return 'Your Scales needs a firmware update before it can learn objects. Follow the three steps below.';
+  return '';
+}
 function renderMap() {
-  const status = nmEl('mapStatus');
-  if (!midi.isScales) status.innerHTML = '<p class="warn">Connect Scales (click to start, allow MIDI with SysEx).</p>';
-  else if (noteMap.supported === false) status.innerHTML = '<p class="warn">This firmware has no note map. Update it below (Firmware).</p>';
-  else status.innerHTML = '';
-  nmEl('mapOn').checked = noteMap.on;
+  const problem = mapProblem(), old = noteMap.supported === false && midi.isScales;
+  setHtml('mapStatus', problem && `<p class="warn">${problem}</p>`);
+  nmEl('mapMain').hidden = old;
+  if (old && !noteMap.fwShown) nmEl('fw').open = true;   // once: it can be closed again
+  noteMap.fwShown = old;
+  nmEl('fwUpdate').disabled = !midi.isScales || !midi.sysex;
   const rows = noteMap.points.map((p, i) => p && { ...p, i }).filter(Boolean).sort((a, b) => a.counts - b.counts);
-  nmEl('mapTable').innerHTML = rows.length
-    ? rows.map(p => `<tr><td><b>${noteName(p.note)}</b></td><td class="w">${(p.counts / CFG.countsPerGram).toFixed(1)} g</td>` +
-        `<td style="text-align:right"><button data-del="${p.i}">delete</button></td></tr>`).join('')
-    : '<tr><td style="color:rgba(255,255,255,.5)">No points yet</td></tr>';
-  nmEl('mapLearn').disabled = !midi.isScales || noteMap.supported === false;
+  nmEl('mapOn').checked = noteMap.on;
+  nmEl('mapOn').disabled = !!problem;
+  nmEl('mapCount').textContent = rows.length ? `(${rows.length} of 16)` : '';
+  nmEl('mapEmpty').hidden = rows.length > 0;
+  nmEl('mapClear').hidden = !rows.length;
+  const options = own => { let h = ''; for (let n = NOTE_MIN; n <= NOTE_MAX; n++) h += `<option value="${n}"${n === own ? ' selected' : pointOf(n) ? ' disabled' : ''}>${noteName(n)}</option>`; return h; };
+  setHtml('mapList', rows.map(p => `<li data-point="${p.i}"><select data-set="${p.i}" aria-label="Note of the ${pointGrams(p)} object">${options(p.note)}</select>` +
+    `<span class="w">${pointGrams(p)}</span><button data-hear="${p.note}" aria-label="Hear ${noteName(p.note)}">hear</button>` +
+    `<button data-del="${p.i}" aria-label="Delete ${noteName(p.note)}, ${pointGrams(p)}">delete</button></li>`).join(''));
+  renderKeys();
+  updateMapNow();
+}
+function mapMsg(text, warn, undo) {
+  const el = nmEl('mapMsg');
+  el.textContent = text; el.className = warn ? 'warn' : '';
+  if (!undo) return;
+  const b = document.createElement('button');
+  b.textContent = 'Undo'; b.addEventListener('click', undo);
+  el.append(' ', b);
 }
 nmEl('mapBtn').addEventListener('click', () => toggleMap());
 // reboot Scales into the USB bootloader (action 1); a drive RPI-RP2 appears, the .uf2 is copied onto it
 nmEl('fwUpdate').addEventListener('click', () => {
-  if (!midi.isScales) { alert('Connect Scales by USB and allow MIDI with SysEx first.'); return; }
   if (!confirm('Scales restarts as a drive RPI-RP2. Copy scales-weight-notes.uf2 onto it to update. Go on?')) return;
   sendScales([0x65, 1, 1]);
 });
 nmEl('mapClose').addEventListener('click', () => toggleMap(false));
 nmEl('mapLearn').addEventListener('click', () => {
-  const note = +nmEl('mapNote').value;
+  const note = pick.note;
   // same note again: learn it again in its slot, otherwise the first free slot
   let idx = noteMap.points.findIndex(p => p && p.note === note);
   if (idx < 0) idx = noteMap.points.findIndex(p => !p);
-  if (idx < 0) { alert('All 16 points are used: delete one first.'); return; }
+  if (idx < 0) return;
+  mapMsg('');
+  const saving = noteMap.saving = { idx, note };
   sendScales([0x74, idx, note]);
   if (!noteMap.on) { sendScales([0x62, 7, 17, 1]); sendScales([0x61, 7, 17]); }   // turn the map on, and check
-  // next note up the major scale, for the next object
-  const sel = nmEl('mapNote'); const MAJ = [0, 2, 4, 5, 7, 9, 11];
-  let n = note + 1; while (!MAJ.includes(n % 12)) n++;
-  if (n <= 108) sel.value = n;
+  // the device answers with the saved point (mapSaved); no answer: ask for all points, then give up
+  setTimeout(() => { if (noteMap.saving === saving) sendScales([0x76]); }, 1500);
+  setTimeout(() => {
+    if (noteMap.saving !== saving) return;
+    noteMap.saving = null; mapMsg('Scales did not answer, so the object may not be saved. Try again.', true);
+  }, 4000);
 });
-nmEl('mapTable').addEventListener('click', e => {
-  const i = e.target.dataset && e.target.dataset.del;
-  if (i !== undefined) sendScales([0x75, +i, 127, 0, 0, 0, 0]);
+function mapSaved(idx) {
+  const s = noteMap.saving, p = noteMap.points[idx];
+  if (!s || s.idx !== idx || !p || p.note !== s.note) return;
+  noteMap.saving = null;
+  mapMsg(`Saved: ${pointGrams(p)} plays ${noteName(p.note)}. Put the next object on.`);
+  pickFree(p.note + 1);
+}
+// write a point to the device, and read all of them back to show what it really has
+function setPoint(i, p) {
+  const v = p ? p.counts + (1 << 27) : 0;
+  noteMap.points[i] = p;
+  sendScales([0x75, i, p ? p.note : 127, v & 127, (v >> 7) & 127, (v >> 14) & 127, (v >> 21) & 127]);
+  sendScales([0x76]);
+  renderMap();
+}
+nmEl('mapList').addEventListener('click', e => {
+  const { hear, del } = e.target.dataset;
+  if (hear) hearNote(+hear);
+  if (!del) return;
+  const p = noteMap.points[+del];
+  if (!p) return;
+  setPoint(+del, null);
+  mapMsg(`Deleted ${noteName(p.note)} (${pointGrams(p)}).`, false, () => {
+    const free = noteMap.points.findIndex(q => !q);
+    if (free < 0 || pointOf(p.note)) return mapMsg(`Cannot undo: ${free < 0 ? 'all 16 places are' : noteName(p.note) + ' is'} taken now.`, true);
+    setPoint(free, p); mapMsg(`${noteName(p.note)} (${pointGrams(p)}) is back.`);
+  });
+});
+nmEl('mapList').addEventListener('change', e => {
+  const i = e.target.dataset.set, p = i !== undefined && noteMap.points[+i];
+  if (!p) return;
+  const note = +e.target.value;
+  setPoint(+i, { ...p, note }); hearNote(note);
+  mapMsg(`${pointGrams(p)} now plays ${noteName(note)}.`);
 });
 // 7-bit groups, lowest first, 2 groups (settings 19 and 20)
 const set2 = (id, v) => { sendScales([0x62, 9, id, v & 127, (v >> 7) & 127]); sendScales([0x61, 9, id]); };
@@ -894,16 +1117,95 @@ function slider(el, out, fmt, send) {
   show();
 }
 slider('settle', 'settleV', v => v + ' ms', v => set2(19, v));
-slider('bend', 'bendV', v => v ? v + ' g' : 'off', v => set2(20, Math.round(v * CFG.countsPerGram / 100)));
+slider('bend', 'bendV', v => v ? v + ' g' : 'off', v => set2(20, Math.round(v * countsPerGram() / 100)));
+// the device keeps this weight in counts; the slider moves in tens, the label tells the weight itself
+function showBend() {
+  if (noteMap.bendCounts === null) return;
+  const g = Math.round(noteMap.bendCounts / countsPerGram());
+  nmEl('bend').value = g; nmEl('bendV').textContent = g ? g + ' g' : 'off';
+}
 nmEl('mapOn').addEventListener('change', e => { sendScales([0x62, 8, 17, e.target.checked ? 1 : 0]); sendScales([0x61, 8, 17]); });
 nmEl('mapClear').addEventListener('click', () => {
-  if (!confirm('Delete all learned points on the device?')) return;
-  noteMap.points.fill(null); sendScales([0x77]); renderMap();
+  if (!confirm('Delete all saved objects from the Scales? This cannot be undone.')) return;
+  noteMap.points.fill(null); sendScales([0x77]); mapMsg(''); renderMap();
 });
+const MAP_MIN_G = 4;   // less than this = empty scales: the device takes very light objects for drift
+const recent = [];     // [time, counts] of the last half second
 function updateMapNow() {
-  if (!nmEl('map').classList.contains('open')) return;
-  nmEl('mapNow').textContent = precise() ? grams().toFixed(1) + ' g' : (midi.isScales ? '≈ ' + Math.round(grams()) + ' g' : '–');
+  const el = ['map', 'cal'].find(id => nmEl(id).classList.contains('open'));
+  if (!el) return;
+  const text = precise() ? grams().toFixed(1) + ' g' : (midi.isScales ? '≈ ' + Math.round(grams()) + ' g' : '–');
+  setText(el + 'Now', text);
+  if (el !== 'map') return;
+  const now = performance.now(), w = counts(), problem = mapProblem(), empty = grams() < MAP_MIN_G;
+  recent.push([now, w]); while (now - recent[0][0] > 500) recent.shift();
+  const seen = recent.map(r => r[1]), moving = Math.max(...seen) - Math.min(...seen) > Math.max(countsPerGram(), w * 0.01);
+  const same = noteMap.points.find(p => p && Math.abs(p.counts - w) < Math.max(countsPerGram(), w * 0.01));
+  setText('mapHint', problem ? '' : empty ? 'The scales are empty.' : moving ? 'Still moving…'
+    : same ? `Already saved as ${noteName(same.note)}.` : 'Ready to save.');
+  const taken = pointOf(pick.note), full = !taken && noteMap.points.every(Boolean);
+  setText('mapLearn', noteMap.saving ? 'Saving…' : full ? 'All 16 places are taken' : problem || empty ? 'Save object'
+    : taken ? `Replace ${noteName(pick.note)} with ${text}` : `Save ${text} as ${noteName(pick.note)}`);
+  nmEl('mapLearn').disabled = !!problem || empty || full || !!noteMap.saving;
+  // the saved object that plays now: the nearest one
+  let near = -1;
+  if (!problem && !empty && noteMap.on) noteMap.points.forEach((p, i) => { if (p && (near < 0 || Math.abs(p.counts - w) < Math.abs(noteMap.points[near].counts - w))) near = i; });
+  for (const li of nmEl('mapList').children) li.classList.toggle('on', +li.dataset.point === near);
 }
+function setText(id, text) { const el = nmEl(id); if (el.textContent !== text) el.textContent = text; }
+
+// ---------------------------------------------------------------- calibration panel
+function toggleCal(open = !nmEl('cal').classList.contains('open')) {
+  nmEl('cal').classList.toggle('open', open);
+  if (open) { toggleMap(false); calMsg(''); renderCal(); }
+}
+function calMsg(text, warn) { nmEl('calMsg').innerHTML = text ? `<p${warn ? ' class="warn"' : ''}>${text}</p>` : ''; }
+function renderCal() {
+  const c = calSaved(), p = document.createElement('p');
+  if (!cal.device) { p.className = 'warn'; p.textContent = 'Connect Scales (click to start, allow MIDI with SysEx).'; }
+  else p.textContent = `${cal.device.name}: ` + (c
+    ? `calibrated with ${c.knownGrams} g on ${new Date(c.at).toLocaleDateString()} (${c.countsPerGram.toFixed(1)} counts per gram)`
+    : 'not calibrated, can be off by up to 15 %');
+  nmEl('calDevice').replaceChildren(p);
+  nmEl('calStart').disabled = !cal.device || cal.busy;
+  nmEl('calReset').disabled = !c || cal.busy;
+}
+// Watch the weight for a moment: { counts } when it is good to calibrate with, else { error }
+async function measureCal(known) {
+  const id = cal.device.id, wasPrecise = precise(), sens = st.sens, seen = [];
+  for (const end = performance.now() + CAL_MS; performance.now() < end;) {
+    await new Promise(r => setTimeout(r, 50));
+    if (cal.device?.id !== id) return { error: 'The connection changed. Try again.' };
+    if (dragging || precise() !== wasPrecise || st.sens !== sens) return { error: 'The reading changed on the way. Try again.' };
+    if (!wasPrecise && st.cc >= 127) return { error: 'Too heavy for this Sensitivity: use a lighter weight or a wider range.' };
+    seen.push(counts());
+  }
+  const mean = seen.reduce((a, b) => a + b) / seen.length, spread = Math.max(...seen) - Math.min(...seen);
+  if (mean < CAL_MIN_G * CFG.defaultCountsPerGram / 2) return { error: 'No weight on the scales.' };
+  if (spread > (wasPrecise ? mean * CAL_STEADY : ccStepCounts() * 1.01)) return { error: 'The weight is moving. Let it settle and try again.' };
+  const blur = wasPrecise ? 0 : ccStepCounts() / 2 / mean;
+  if (blur > CAL_ROUGH) return { error: 'Too light for this Sensitivity: use a heavier weight or a narrower range.' };
+  if (Math.abs(mean / known / CFG.defaultCountsPerGram - 1) > CAL_OFF)
+    return { error: `The scales read about ${Math.round(mean / CFG.defaultCountsPerGram)} g before calibration, too far from ${known} g. Check the weight you typed, and that the scales show 0 when empty.` };
+  return { counts: mean, blur };
+}
+async function calibrate() {
+  const known = nmEl('calWeight').valueAsNumber;
+  if (!(known >= CAL_MIN_G && known <= 2000)) return calMsg(`Type the weight in grams, ${CAL_MIN_G} to 2000.`, true);
+  if (!cal.device || cal.busy) return;
+  cal.busy = true; renderCal(); calMsg('Measuring, do not touch the scales…');
+  const m = await measureCal(known);
+  cal.busy = false;
+  if (m.error) { renderCal(); return calMsg(m.error, true); }
+  const kept = saveCal({ countsPerGram: m.counts / known, knownGrams: known, at: Date.now(), name: cal.device.name });
+  calMsg('Calibrated.' + (m.blur ? ` Accurate to about ±${(m.blur * 100).toFixed(1)} %: this firmware sends the weight in steps.` : '')
+    + (kept ? '' : ' This browser does not let the page save it, so it lasts until you close the page.'), !kept);
+}
+nmEl('calBtn').addEventListener('click', () => toggleCal());
+nmEl('calClose').addEventListener('click', () => toggleCal(false));
+nmEl('calStart').addEventListener('click', calibrate);
+nmEl('calWeight').addEventListener('keydown', e => { if (e.key === 'Enter') calibrate(); });
+nmEl('calReset').addEventListener('click', () => { const kept = saveCal(null); calMsg(kept ? 'Back to the default.' : 'Back to the default until you close the page: this browser does not let the page save it.', !kept); });
 
 // ---------------------------------------------------------------- HUD
 const hud = document.getElementById('hud');
@@ -913,7 +1215,7 @@ let gramsShown = 0, gramsHidden = false;
 function updateHud(now) {
   const name = st.lastNote >= 0 ? NOTE_NAMES[st.lastNote % 12] + (Math.floor(st.lastNote / 12) - 1) : '–';
   hud.innerHTML =
-    `<b>${midi.isScales ? '● Scales' : '○ ' + midi.status}</b> · mode <b>${st.mode.toUpperCase()}</b> (${st.modeSrc}) · note <b>${name}</b> · CC${CFG.ccNum} <b>${st.cc}</b> · <b>≈ ${Math.round(grams())} g</b> (${precise() ? "precise" : "±" + (gramsStep() / 2).toFixed(1)}, sens ${st.sens}) · ${things.on ? `things ${things.loaded.size}/${things.total}` : 'shapes ' + shapes.length}${blendScreen ? ' · screen' : ''}<br>` +
+    `<b>${midi.isScales ? '● Scales' : '○ ' + midi.status}</b> · mode <b>${st.mode.toUpperCase()}</b> (${st.modeSrc}) · note <b>${name}</b> · CC${CFG.ccNum} <b>${st.cc}</b> · <b>≈ ${Math.round(grams())} g</b> (${precise() ? "precise" : "±" + (gramsStep() / 2).toFixed(1)}, sens ${st.sens}${calSaved() ? ', calibrated' : ''}) · ${things.on ? `things ${things.loaded.size}/${things.total}` : 'shapes ' + shapes.length}${blendScreen ? ' · screen' : ''}<br>` +
     `drag ↕ = weight · space = + · T = tare · M = hold/arp · B = blend · C = clear · G = grams · V = turn · K = map · W = objects · F = fullscreen · H = hide`;
   hud.style.opacity = hudHidden ? 0 : (now - hudActive > 4000 ? 0.15 : 1);
   topBtns.style.opacity = now - hudActive > 4000 ? 0.15 : 1;
@@ -928,7 +1230,7 @@ function updateHud(now) {
   const over = st.cc >= 127;
   // milligrams, whole numbers, grouped by thousands with a thin space: 47 230 mg
   const mg = v => Math.max(0, Math.round(v * 1000)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u2009') + '<small>mg</small>';
-  const txt = below ? '&lt;' + mg(Math.ceil(gramsStep() + CFG.tareMarginCounts / CFG.countsPerGram))
+  const txt = below ? '&lt;' + mg(Math.ceil(gramsStep() + CFG.tareMarginCounts / countsPerGram()))
     : (over && !precise() ? '&gt;' : '') + (precise() ? '' : '≈') + mg(gramsShown);
   if (txt !== gramsEl.dataset.v) { gramsEl.innerHTML = txt; gramsEl.dataset.v = txt; }
   gramsEl.style.opacity = gramsHidden ? 0 : (g > 0 || below ? 0.6 : 0.2);
@@ -939,9 +1241,9 @@ document.getElementById('start').addEventListener('click', e => {
   e.currentTarget.remove();
   bells.init(); if (bells.ac.state === 'suspended') bells.ac.resume();
   thingModes[0].sound.init(bells.ac);
-  initMidi();
+  initMidi().then(renderMap);
 });
-window.app = { get things() { return things; }, thingModes, sim, setMode, frame, bells, st, shapes, midiLog, midi, onMidi, grams, noteMap, view, turnView, stopView, getLive: () => live };   // for debugging in the console
+window.app = { get things() { return things; }, thingModes, sim, setMode, frame, bells, st, shapes, midiLog, midi, onMidi, grams, cal, countsPerGram, noteMap, view, turnView, stopView, getLive: () => live };   // for debugging in the console
 requestAnimationFrame(frame);
 </script>
 </body>

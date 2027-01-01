@@ -3,7 +3,7 @@
 `scales-weight-notes.uf2` is a beta firmware for **Playtronica Scales**. It keeps everything the released firmware does
 and adds:
 
-- **Note map**: teach the scales your own objects. Put an object on, pick a note, press *Learn this weight* in the
+- **Note map**: teach the scales your own objects. Put an object on, pick a note, press *Save* in the
   visualizer (key **K**). Up to 16 objects, saved on the device. With the map on, each object plays its note in Hold,
   Arpeggio and BPM modes, also without a computer. A new note plays once the weight is steady (~0.2–0.3 s), so putting
   an object on or taking it off does not play the notes in between.
@@ -18,14 +18,14 @@ Your settings from the released firmware are kept on update; the note map starts
 
 1. Download [`scales-weight-notes.uf2`](scales-weight-notes.uf2) (or from the latest release of this repository).
 2. Put Scales into update mode, either way:
-   - open the visualizer, press **K**, then **Update mode** in the *Firmware* section, or
+   - open the visualizer, press **K**, then **Update mode** in the *Scales firmware* section, or
    - use *Update Firmware* in the Playtronica WebMidi app.
 3. A drive called **RPI-RP2** appears. Copy the `.uf2` file onto it. Scales restarts by itself with the new firmware.
 
 **Going back** to the released firmware: do the same with `scales-firmware_v1.0.8.uf2` from
 [Playtronica/scales-releases](https://github.com/Playtronica/scales-releases). The note map is lost, your other settings stay.
 
-This is a beta: the firmware version shows as 0.0.0. Settings *wait before a note* and *press for full bend* (visualizer
+This is a beta: the firmware version shows as 0.0.0. Settings *Wait before playing* and *Press to bend* (visualizer
 sliders) go back to their defaults (150 ms, 300 g) when Scales restarts.
 
 ## For developers
