@@ -64,3 +64,17 @@ test('session 3, whole: switched from Hold to Arpeggio, four more notes saved', 
   const { saved } = await replay('session3', 'hold');
   assert.equal(saved, '40@4.4 47@9.8 53@31.0 41@54.0 47@58.8 52@65.6 60@70.3');
 });
+
+test('session 3, Arpeggio after Hold with the same note saved: the old shapes fade, the camera walks only on MUTE', async () => {
+  const { app, advanceTo, now } = await startApp();
+  const t0 = now(), walks = [];
+  let arpAt = 0, moving = false;
+  for (const [t, a, b, c] of readLog('session3')) {
+    advanceTo(t0 + t);
+    if (arpAt && app.view.moving !== moving) { moving = app.view.moving; walks.push(`${moving ? 'walk' : 'stop'}@${Math.round(t / 1000)}`); }
+    if (a === 255) { app.setMode(MODES[b], 'device'); if (MODES[b] === 'arp') arpAt = t; }
+    else app.onMidi({ data: [a, b, c], timeStamp: t0 + t });
+    if (arpAt && t > arpAt + 21000) assert.ok(!app.shapes.some(s => s.kind === 'hold' && s.talpha > 0), `a Hold shape is still there at ${t} ms`);
+  }
+  assert.equal(walks.join(' '), 'walk@75 stop@76');   // MUTE was pressed once, from 74.0 to 75.3 s
+});

@@ -467,9 +467,11 @@ function noteOff(note) {
   if (note === st.sensorNote) { st.sensorNote = -1; st.sensorOffAt = msgTime; return; }
   // a stuck note went off: MUTE (comes back on unmute) or TARE (gone for good).
   // Dim the shape in place; it lights up again if the note comes back, otherwise fades out
+  // After a switch to Arpeggio the same note goes off on every step: that is not a MUTE, the dim shape keeps fading
+  const hold = st.mode === 'hold';
   let dimmed = false;
-  for (const s of shapes) if (s.note === note && s.kind === 'hold' && s.talpha > 0) { s.talpha = 0.22; s.offAt = performance.now(); dimmed = true; }
-  if (dimmed) turnView();   // MUTE pressed: walk round and step back until unmute
+  for (const s of shapes) if (s.note === note && s.kind === 'hold' && s.talpha > 0 && (hold || !s.offAt)) { s.talpha = 0.22; s.offAt = performance.now(); dimmed = true; }
+  if (dimmed && hold) turnView();   // MUTE pressed: walk round and step back until unmute
 }
 
 function cc(num, val) {
@@ -504,6 +506,7 @@ function setMode(m, src) {
   if (m === st.mode) { st.modeSrc = src; return; }
   if (sim.active) sim.reset();   // like the firmware: leaving a mode turns its notes off
   st.mode = m; st.modeSrc = src;
+  stopView();   // a MUTE in the old mode, or its notes going off, does not keep the camera walking
   for (const s of shapes) if (s.kind === 'arp') killShape(s, 1.5);
 }
 
