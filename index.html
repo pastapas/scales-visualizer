@@ -32,15 +32,22 @@
   }
   #thing small { font-size: .7em; opacity: .55; white-space: nowrap; }
   #topBtns { position: fixed; right: 16px; top: 14px; display: flex; gap: 8px; transition: opacity .6s; }
-  .thingsBtn { position: fixed; left: 8px; top: 6px; width: 44px; height: 44px; padding: 9px; border: 0; background: none; color: #fff; opacity: .34; cursor: pointer; transition: opacity .3s; }
-  .thingsBtn:hover, .thingsBtn:focus-visible, .thingsBtn[aria-pressed="true"] { opacity: .8; }
-  #things2Btn { left: 56px; width: 58px; }
-  #things2Btn b { position: absolute; right: 9px; top: 12px; font: 400 17px/1.1 "Helvetica Neue", Helvetica, Arial, sans-serif; }
-  .thingsBtn svg { display: block; width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
-  #topBtns button {
+  #modes { position: fixed; left: 8px; top: 6px; display: flex; flex-direction: column; align-items: flex-start; transition: opacity .6s; }
+  .thingsBtn {
+    display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 5px 9px; border: 0; background: none; color: #fff; text-align: left;
+    font: 12px/1.35 ui-monospace, Menlo, monospace; text-shadow: 0 0 4px #000; opacity: .7; cursor: pointer; transition: opacity .3s;
+  }
+  .thingsBtn:hover, .thingsBtn:focus-visible, .thingsBtn[aria-pressed="true"] { opacity: 1; }
+  .thingsBtn[aria-pressed="true"] b { text-decoration: underline; text-underline-offset: 3px; }
+  .thingsBtn b { display: block; font-weight: 600; }
+  .thingsBtn small { display: block; font-size: 11px; opacity: .75; }
+  .thingsBtn svg { flex: none; display: block; width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+  @media (max-width: 640px) { #modes { top: 50px; } }          /* under the buttons on the right */
+  @media (min-width: 641px) { #hud { max-width: calc(100vw - 220px); } }   /* clear of the weight readout */
+  #topBtns button, #topBtns a {
     padding: 6px 10px; border-radius: 6px; cursor: pointer;
     font: 12px ui-monospace, Menlo, monospace; color: rgba(255,255,255,.8); background: rgba(255,255,255,.08);
-    border: 1px solid rgba(255,255,255,.18);
+    border: 1px solid rgba(255,255,255,.18); text-decoration: none;
   }
   #map {
     position: fixed; right: 16px; top: 52px; width: min(380px, calc(100vw - 32px)); max-height: calc(100vh - 110px);
@@ -70,14 +77,17 @@
 <canvas id="c"></canvas>
 <div id="grams"></div>
 <div id="thing"></div>
-<button id="thingsBtn" class="thingsBtn" aria-label="mode" aria-pressed="false"><svg viewBox="0 0 26 26" aria-hidden="true">
+<div id="modes">
+<button id="thingsBtn" class="thingsBtn" aria-pressed="false"><svg viewBox="0 0 26 26" aria-hidden="true">
   <circle cx="13" cy="3" r="1.4"/><path d="M13 4.4V22M8 24h10M9.8 22h6.4M4.5 7.2C7.5 5.6 10 7.6 13 6.6S18.500 5.600 21.500 7.200"/>
-  <path d="M4.500 7.200L1.200 15.500M4.500 7.200L7.800 15.500M21.500 7.200L18.200 15.500M21.500 7.200L24.800 15.500"/><path d="M.8 15.500H8.200A3.700 3.200 0 0 1 .8 15.500ZM17.800 15.500H25.200A3.700 3.200 0 0 1 17.800 15.500Z"/></svg></button>
-<button id="things2Btn" class="thingsBtn" aria-label="mode 2" aria-pressed="false"><svg viewBox="0 0 26 26" aria-hidden="true">
+  <path d="M4.500 7.200L1.200 15.500M4.500 7.200L7.800 15.500M21.500 7.200L18.200 15.500M21.500 7.200L24.800 15.500"/><path d="M.8 15.500H8.200A3.700 3.200 0 0 1 .8 15.500ZM17.800 15.500H25.200A3.700 3.200 0 0 1 17.800 15.500Z"/></svg><span><b>Objects with sound</b><small>a thing of the same weight, and its sound</small></span></button>
+<button id="things2Btn" class="thingsBtn" aria-pressed="false"><svg viewBox="0 0 26 26" aria-hidden="true">
   <circle cx="13" cy="3" r="1.4"/><path d="M13 4.4V22M8 24h10M9.8 22h6.4M4.5 7.2C7.5 5.6 10 7.6 13 6.6S18.500 5.600 21.500 7.200"/>
-  <path d="M4.500 7.200L1.200 15.500M4.500 7.200L7.800 15.500M21.500 7.200L18.200 15.500M21.500 7.200L24.800 15.500"/><path d="M.8 15.500H8.200A3.700 3.200 0 0 1 .8 15.500ZM17.800 15.500H25.200A3.700 3.200 0 0 1 17.800 15.500Z"/></svg><b>2</b></button>
+  <path d="M4.500 7.200L1.200 15.500M4.500 7.200L7.800 15.500M21.500 7.200L18.200 15.500M21.500 7.200L24.800 15.500"/><path d="M.8 15.500H8.200A3.700 3.200 0 0 1 .8 15.500ZM17.800 15.500H25.200A3.700 3.200 0 0 1 17.800 15.500Z"/></svg><span><b>Silent objects</b><small>a different thing for every gram</small></span></button>
+</div>
 <div id="topBtns">
   <button id="mapBtn">note map</button>
+  <a href="https://github.com/pastapas/scales-visualizer#credits" target="_blank" rel="noopener" title="authors of the 3D models behind the drawings">credits</a>
 </div>
 <div id="map">
   <h3>Note map</h3>
@@ -898,15 +908,16 @@ function updateMapNow() {
 // ---------------------------------------------------------------- HUD
 const hud = document.getElementById('hud');
 const gramsEl = document.getElementById('grams');
-const topBtns = document.getElementById('topBtns');
+const topBtns = document.getElementById('topBtns'), modesEl = document.getElementById('modes');
 let gramsShown = 0, gramsHidden = false;
 function updateHud(now) {
   const name = st.lastNote >= 0 ? NOTE_NAMES[st.lastNote % 12] + (Math.floor(st.lastNote / 12) - 1) : '–';
   hud.innerHTML =
     `<b>${midi.isScales ? '● Scales' : '○ ' + midi.status}</b> · mode <b>${st.mode.toUpperCase()}</b> (${st.modeSrc}) · note <b>${name}</b> · CC${CFG.ccNum} <b>${st.cc}</b> · <b>≈ ${Math.round(grams())} g</b> (${precise() ? "precise" : "±" + (gramsStep() / 2).toFixed(1)}, sens ${st.sens}) · ${things.on ? `things ${things.loaded.size}/${things.total}` : 'shapes ' + shapes.length}${blendScreen ? ' · screen' : ''}<br>` +
-    `drag ↕ = weight · space = + · T = tare · M = hold/arp · B = blend · C = clear · G = grams · V = turn view · K = note map · F = fullscreen · H = hide`;
+    `drag ↕ = weight · space = + · T = tare · M = hold/arp · B = blend · C = clear · G = grams · V = turn view · K = note map · W = objects · F = fullscreen · H = hide`;
   hud.style.opacity = hudHidden ? 0 : (now - hudActive > 4000 ? 0.15 : 1);
   topBtns.style.opacity = now - hudActive > 4000 ? 0.15 : 1;
+  modesEl.style.opacity = now - hudActive > 4000 ? 0.4 : 1;
   updateMapNow();
   // big weight readout: rolls smoothly to the new value, rounded to whole grams
   const g = grams();
